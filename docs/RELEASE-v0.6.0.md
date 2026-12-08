@@ -1,29 +1,38 @@
-## Alice Panel v0.6.0
+## Alice Panel v0.6.0 + WLED-эмулятор
 
-Первая публичная сборка после форка: поддержка Станции Миди, новый интерфейс и визуализация подсветки.
+Первый публичный релиз проекта: веб-панель для Яндекс Станции и WLED-совместимый
+контроллер кольца из 24 LED.
+
+### Файлы релиза
+
+- `alice-panel-station.tar` — архив панели (tar без сжатия: на колонке нет gunzip)
+- `wled-station-arm64` — бинарь WLED-эмулятора
 
 ### Что нового
 
 - **Яндекс Станция Миди** (`cucumber-dvt2`, Buildroot/Quasar) — полноценная поддержка наравне со Станцией 1
+- **WLED-эмулятор**: HTTP JSON API WLED, Realtime UDP 21324, E1.31, Art-Net, mDNS, 40 эффектов, 26 палитр, 20 пресетов
+- **Автоуступка кольца Алисе** — голос, нативная анимация прошивки и TTS-lease
 - **Профили железа** `repo/profiles/station-1.json` и `midi.json`, установщик подставляет нужный автоматически
 - **Цвет корпуса** определяется по модели, официальные рендеры колонки в карточке обзора
-- **Интерфейс в стиле WLED**: тёмно-синяя палитра, бирюзово-фиолетовые акценты, пилюли-разделы, системные шрифты (без Google Fonts)
-- **Подсветка**: страница WLED во фрейме; кольцо из 24 LED строится по фактическому контуру панели с субпиксельной точностью и изгибается на скруглениях
-- **Проценты** на регуляторах яркости, скорости и интенсивности (точное значение 0…255 — в подсказке)
-- **Установщик**: `killall`/`pkill`, выбор профиля, `PANEL_COLOR`, `PANEL_PROFILE`, корректный рестарт
+- **Интерфейс в стиле WLED**: тёмно-синяя палитра, бирюзово-фиолетовые акценты, пилюли-разделы, системные шрифты
+- **Визуализация кольца**: 24 сегмента строятся по фактическому контуру панели и изгибаются на скруглениях
+- **Проценты** на регуляторах яркости, скорости и интенсивности
+- **Установщики**: `install.sh` (панель) и `install-wled.sh` (WLED), выбор профиля, `PANEL_COLOR`, `PANEL_PROFILE`
 
 ### Установка
 
 ```sh
+# панель → http://IP:8080
 curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install.sh | sh
+
+# WLED-эмулятор → http://IP/
+curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install-wled.sh | sh
 ```
 
-Подробно: [docs/INSTALL.md](https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/INSTALL.md)
-
-### Файлы
-
-- `alice-panel-station.tar` — архив для установки (tar без сжатия: на колонке нет gunzip)
+Подробно: [docs/INSTALL.md](https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/INSTALL.md) ·
+WLED: [docs/WLED.md](https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/WLED.md)
 
 ### Благодарности
 
-За основу взят проект [initialfox/yandex-station-1-panel](https://github.com/initialfox/yandex-station-1-panel).
+За основу панели взят проект [initialfox/yandex-station-1-panel](https://github.com/initialfox/yandex-station-1-panel).

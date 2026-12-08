@@ -1,10 +1,15 @@
-# Alice Panel — веб-панель для Яндекс Станции
+# Alice Panel + WLED — Яндекс Станция
 
-Лёгкая веб-панель для **Яндекс Станции**: один статический бинарь `alice-httpd` на колонке, без Node, без Docker и без облака. Открываете `http://IP-колонки:8080` в браузере — и видите железо, прошивку, пакеты, подсветку и полноценный терминал.
+Два независимых бинаря для **Яндекс Станции**, без Node, Docker и облака:
+
+- **`alice-httpd`** — веб-панель: железо, прошивка, пакеты, терминал → `http://IP:8080`
+- **`wled-station`** — WLED-совместимый контроллер кольца из 24 LED → `http://IP/`
+
+Оба ставятся по SSH одной командой и работают одновременно.
 
 Поддерживаются **Станция 1** (`tulip-d1`, Android) и **Станция Миди** (`cucumber-dvt2`, Buildroot/Quasar), а также другие aarch64-станции с root и SSH.
 
-> **За основу взят проект [initialfox/yandex-station-1-panel](https://github.com/initialfox/yandex-station-1-panel)** — панель для Станции 1. Здесь добавлены поддержка Станции Миди (Buildroot/Quasar), живая статистика железа, официальные изображения колонки, встроенная страница WLED с визуализацией кольца по контуру корпуса и обновлённый интерфейс в стиле WLED.
+> **За основу панели взят проект [initialfox/yandex-station-1-panel](https://github.com/initialfox/yandex-station-1-panel)** — панель для Станции 1. Здесь добавлены поддержка Станции Миди (Buildroot/Quasar), живая статистика железа, официальные изображения колонки, обновлённый интерфейс в стиле WLED, а также **WLED-эмулятор кольца** с визуализацией по контуру корпуса.
 
 ![Обзор панели](docs/panel-overview.png)
 
@@ -41,6 +46,15 @@
 - Ссылка «Открыть в новой вкладке», кнопка обновления, статус 24 LED / fps
 - Визуализация кольца повторяет контур корпуса: 24 сегмента идут по кромке панели и **изгибаются на скруглениях**
 - На Станции 1 без WLED остаётся старый режим `led_util` (анимации и встроенные `.led`-паттерны)
+
+### WLED-эмулятор (второй бинарь)
+- Полноценный WLED-совместимый контроллер для кольца Миди: `http://IP/`
+- HTTP JSON API WLED, Realtime UDP 21324 (DRGB/WARLS/DNRGB), E1.31 sACN, Art-Net, mDNS
+- 40 эффектов, 26 палитр, 20 пресетов, плавные переходы и гамма-коррекция
+- Автоуступка кольца Алисе: голос, нативная анимация прошивки, TTS-lease
+- Работает через sysfs поверх AW21036 — **без перепрошивки**, удаляется одной командой
+
+![WLED-эмулятор](docs/panel-wled-ring.png)
 
 ### Терминал
 - Веб-шелл в браузере (xterm + PTY), работает с клавиатуры телефона и ноутбука
@@ -91,6 +105,17 @@ curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/i
     открой в браузере (та же Wi‑Fi, что и колонка):
     http://192.168.1.116:8080
 ```
+
+### WLED-эмулятор
+
+```sh
+curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install-wled.sh | sh
+```
+
+Ставит `wled-station-arm64` в `/data/opt/wled` (или `/data/local/wled`), создаёт
+`config.json`, `start.sh` / `stop.sh` / `status.sh`, запускает и проверяет `/json/info`.
+
+Подробно: [docs/WLED.md](docs/WLED.md)
 
 ### Параметры установки
 
@@ -207,7 +232,7 @@ bash scripts/pack-release.sh      # → alice-panel-station.tar
 ## Структура проекта
 
 ```
-httpd/          Go-бэкенд: API, PTY, led_util, apkg
+httpd/          Go-бэкенд панели: API, PTY, led_util, apkg
   main.go       API /api/system, профиль, цвета корпуса, обновления
   apkg.go       работа с apkg
   led.go        legacy-подсветка Станции 1
@@ -217,9 +242,13 @@ web/            React + Vite: панель (обзор, железо, подсв
 repo/
   profiles/     профили железа: station-1.json, midi.json
   station-profile.json  профиль по умолчанию
+wled/           WLED-эмулятор: Go + встроенный веб-интерфейс
+  web/index.html  страница WLED и визуализация кольца
+  build.sh        сборка wled-station
 scripts/        pack-release.sh — сборка архива релиза
-docs/           скриншоты и документация
-install.sh      установщик для колонки
+docs/           скриншоты и документация (INSTALL, PROFILE, WLED)
+install.sh      установщик панели
+install-wled.sh установщик WLED-эмулятора
 ```
 
 ---
@@ -235,6 +264,9 @@ install.sh      установщик для колонки
 | `GET /api/display` / `GET /api/display/screenshot` | дисплей и снимок |
 | `GET /api/update/check` / `POST /api/update` | проверка и установка обновления |
 | `WS /ws/shell` | терминал |
+
+WLED-эмулятор (`http://IP/`): `GET /json/info`, `GET|POST /json/state`, `/json/effects`,
+`/json/palettes`, `/presets.json`, `/win`; UDP 21324, E1.31 5568, Art-Net 6454.
 
 ---
 

@@ -126,6 +126,41 @@ curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/i
 
 ---
 
+## 4.1. WLED-эмулятор (второй компонент)
+
+Кольцо из 24 LED можно отдать WLED-совместимому контроллеру — тогда панель
+покажет страницу WLED во вкладке «Подсветка».
+
+```sh
+curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install-wled.sh | sh
+```
+
+Скрипт поставит `wled-station-arm64` в `/data/opt/wled` (buildroot) или
+`/data/local/wled` (Android), создаст `config.json` и скрипты управления,
+запустит эмулятор и проверит `/json/info`.
+
+Опции: `WLED_PORT` (80), `WLED_NAME`, `WLED_LEDS` (24), `WLED_COLOR`,
+`WLED_TAG`, `WLED_DIR`.
+
+Проверка:
+
+```sh
+curl -s http://127.0.0.1/json/info
+curl -s http://IP/
+```
+
+Управление:
+
+```sh
+/data/opt/wled/start.sh
+/data/opt/wled/status.sh
+/data/opt/wled/stop.sh      # вернуть кольцо прошивке Алисы
+```
+
+Подробно: [WLED.md](WLED.md).
+
+---
+
 ## 5. Проверка
 
 На колонке:

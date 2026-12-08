@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WLED · Station Midi</title>
+<style>
+:root{
+  --bg:#070a12; --panel:rgba(18,24,40,.72); --line:rgba(120,160,255,.14);
+  --text:#e8eefc; --muted:#8b9bb8; --accent:#5eead4; --accent2:#8b5cf6;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  color:var(--text); background:
+    radial-gradient(1200px 700px at 15% -10%, rgba(94,234,212,.16), transparent 55%),
+    radial-gradient(1000px 700px at 95% 0%, rgba(139,92,246,.18), transparent 55%),
+    radial-gradient(800px 600px at 50% 120%, rgba(59,130,246,.12), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 22px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 28px rgba(94,234,212,.35);position:relative}
+.logo:after{content:"";position:absolute;inset:9px;border-radius:50%;border:3px solid rgba(7,10,18,.85)}
+h1{font-size:19px;margin:0;letter-spacing:.2px;font-weight:650}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.badge{font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ring-card{position:sticky;top:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+canvas{width:340px;height:340px;max-width:100%}
+.ring-name{font-size:13px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+.ring-effect{font-size:17px;font-weight:600;margin-top:-8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
+.label{font-size:12.5px;color:var(--muted);letter-spacing:.2px}
+.value{font-size:12px;color:var(--text);opacity:.8;font-variant-numeric:tabular-nums}
+.section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.section:first-of-type{margin-top:0;padding-top:0;border-top:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 12px;font-weight:600}
+.switch{position:relative;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);cursor:pointer;transition:.25s;flex:0 0 auto}
+.switch:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#9aa7bd;top:3px;left:4px;transition:.25s}
+.switch.on{background:linear-gradient(135deg,rgba(94,234,212,.35),rgba(139,92,246,.35));border-color:rgba(94,234,212,.45)}
+.switch.on:after{left:26px;background:var(--accent);box-shadow:0 0 14px rgba(94,234,212,.8)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,rgba(94,234,212,.85),rgba(139,92,246,.85));outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(94,234,212,.18),0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;cursor:pointer}
+select{width:100%;background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;outline:none}
+select:focus{border-color:rgba(94,234,212,.5)}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.color{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
+input[type=color]{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:3px;cursor:pointer}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.preset{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:10px 11px;cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.preset:hover{transform:translateY(-1px);border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.06)}
+.preset .n{font-size:12.5px;font-weight:600;line-height:1.25}
+.preset .i{font-size:10.5px;color:var(--muted);margin-top:3px}
+.modes{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);border-radius:12px;padding:10px 14px;font-size:13px;cursor:pointer;transition:.18s}
+.btn:hover{border-color:rgba(94,234,212,.45)}
+.btn.primary{background:linear-gradient(135deg,rgba(94,234,212,.22),rgba(139,92,246,.22));border-color:rgba(94,234,212,.4)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:10.5px;padding:4px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.status{font-size:12px;color:var(--muted);min-height:18px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.tab{padding:8px 14px;border-radius:10px 10px 0 0;font-size:12.5px;color:var(--muted);cursor:pointer;transition:.15s;background:rgba(255,255,255,.03);border:1px solid var(--line);border-bottom:0;margin-bottom:-1px}
+.tab.active{color:var(--text);background:var(--panel);border-color:var(--line)}
+.tab:hover:not(.active){color:var(--text)}
+.tabpanel{display:none}
+.tabpanel.active{display:block}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.ring-card{position:static}canvas{width:300px;height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1 id="title">WLED · Station Midi</h1>
+        <div class="sub" id="addr">—</div>
+      </div>
+    </div>
+    <div class="badge"><span class="dot" id="dot"></span><span id="modeText">WLED</span></div>
+  </header>
+
+  <div class="grid">
+    <div class="card ring-card">
+      <canvas id="ring" width="680" height="680"></canvas>
+      <div class="ring-name">Сейчас играет</div>
+      <div class="ring-effect" id="effectName">—</div>
+      <div class="status" id="status"></div>
+      <div class="chips">
+        <span class="chip">JSON API</span><span class="chip">UDP 21324</span>
+        <span class="chip">E1.31</span><span class="chip">Art-Net</span><span class="chip">mDNS</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="control">Управление</div>
+        <div class="tab" data-tab="sync">UDP Sync</div>
+        <div class="tab" data-tab="settings">Настройки</div>
+      </div>
+
+      <div class="tabpanel active" id="tab-control">
+        <div class="section">
+          <div class="row">
+            <div>
+              <div class="label">Питание</div>
+              <div class="value" id="onText">включено</div>
+            </div>
+            <div class="switch on" id="power"></div>
+          </div>
+          <div class="row" style="display:block">
+            <div style="display:flex;justify-content:space-between"><span class="label">Яркость</span><span class="value" id="briVal">71%</span></div>
+            <input type="range" id="bri" min="0" max="255" value="180">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Режим</h2>
+          <select id="fx"></select>
+          <div class="row" style="display:block;margin-top:14px">
+            <div style="display:flex;justify-content:space-between"><span class="label">Скорость</span><span class="value" id="sxVal">50%</span></div>
+            <input type="range" id="sx" min="0" max="255" value="128">
+          </div>
+          <div class="row" style="display:block">
+            <div style="display:flex;justify-content:space-between"><span class="label">Интенсивность</span><span class="value" id="ixVal">50%</span></div>
+            <input type="range" id="ix" min="0" max="255" value="128">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Палитра</h2>
+          <select id="pal"></select>
+          <div class="three" style="margin-top:12px">
+            <label class="color">Основной<input type="color" id="c0" value="#ff9628"></label>
+            <label class="color">Второй<input type="color" id="c1" value="#000000"></label>
+            <label class="color">Третий<input type="color" id="c2" value="#000000"></label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Пресеты</h2>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="section">
+          <h2>Кольцо и Алиса</h2>
+          <div class="status" id="modeHint"></div>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="tab-sync">
+        <div class="section">
+          <h2>Standard UDP Sync (WLED 16+, multicast 239.255.255.250:21325)</h2>
+          <div class="row">
+            <div><div class="label">Включить синхронизацию</div></div>
+            <div class="switch" id="syncEnable"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Порт</div><div class="value" id="syncPortVal">21325</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="number" id="syncPort" min="1024" max="65535" value="21325" style="width:100px">
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div><div class="label">Отправлять изменения</div></div>
+            <div class="switch" id="syncSend"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Принимать изменения</div></div>
+            <div class="switch" id="syncRecv"></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div><div class="label">Группы отправки (битмаска 1-255)</div><div class="value" id="syncSendGrpVal">0</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="range" id="syncSendGrp" min="0" max="255" value="0">
+          </div>
+          <div class="row">
+            <div><div class="label">Группы приёма (битмаска 1-255)</div><div class="value" id="syncRecvGrpVal">0</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="range" id="syncRecvGrp" min="0" max="255" value="0">
+          </div>
+        </div>
+        
+        <div class="section">
+          <h2>Node Sync (Legacy WLED 14.x, unicast/broadcast :21324/:65506)</h2>
+          <div class="row">
+            <div><div class="label">Включить Node Sync</div></div>
+            <div class="switch" id="nodeSyncEnable"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Порт приёма</div><div class="value" id="nodeSyncPortVal">21324</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="number" id="nodeSyncPort" min="1024" max="65535" value="21324" style="width:100px">
+          </div>
+          <div class="row">
+            <div><div class="label">Порт отправки</div><div class="value" id="nodeSyncSendPortVal">65506</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="number" id="nodeSyncSendPort" min="1024" max="65535" value="65506" style="width:100px">
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div><div class="label">Отправлять изменения</div></div>
+            <div class="switch" id="nodeSyncSend"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Принимать изменения</div></div>
+            <div class="switch" id="nodeSyncRecv"></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div><div class="label">Группы отправки (битмаска 1-255)</div><div class="value" id="nodeSyncSendGrpVal">0</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="range" id="nodeSyncSendGrp" min="0" max="255" value="0">
+          </div>
+          <div class="row">
+            <div><div class="label">Группы приёма (битмаска 1-255)</div><div class="value" id="nodeSyncRecvGrpVal">0</div></div>
+          </div>
+          <div class="row" style="display:block">
+            <input type="range" id="nodeSyncRecvGrp" min="0" max="255" value="0">
+          </div>
+          <div class="status" id="syncHint">Standard UDP Sync работает с WLED 16+ (multicast 239.255.255.250). Node Sync работает со старыми WLED 14.x (unicast/broadcast). Оба могут работать одновременно для совместимости со всеми устройствами в сети.</div>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="tab-settings">
+        <div class="section">
+          <h2>Устройство</h2>
+          <div class="row">
+            <div><div class="label">Имя устройства</div></div>
+            <input type="text" id="cfgName" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);width:200px">
+          </div>
+          <div class="row">
+            <div><div class="label">Количество LED</div></div>
+            <input type="number" id="cfgLedCount" min="1" max="1000" style="width:80px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)">
+          </div>
+          <div class="row">
+            <div><div class="label">FPS</div></div>
+            <input type="number" id="cfgFPS" min="10" max="120" style="width:80px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)">
+          </div>
+          <div class="row">
+            <div><div class="label">Макс. яркость</div></div>
+            <input type="number" id="cfgMaxBri" min="1" max="255" style="width:80px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)">
+          </div>
+          <div class="row">
+            <div><div class="label">Gamma</div></div>
+            <input type="number" id="cfgGamma" min="1" max="3" step="0.1" style="width:80px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)">
+          </div>
+          <div class="row">
+            <div><div class="label">Start Off (вкл. при загрузке)</div></div>
+            <div class="switch" id="cfgStartOff"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Auto Yield (уступка Алисе)</div></div>
+            <div class="switch" id="cfgAutoYield"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Кольцо и Алиса</h2>
+          <div class="row">
+            <div><div class="label">Framebuffer</div></div>
+            <input type="text" id="cfgFramebuffer" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);width:250px">
+          </div>
+          <div class="row">
+            <div><div class="label">TTS Lease</div></div>
+            <input type="text" id="cfgTTSLease" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);width:250px">
+          </div>
+          <div class="row">
+            <div><div class="label">Trigger</div></div>
+            <input type="text" id="cfgTrigger" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);width:250px">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Сетевые протоколы</h2>
+          <div class="row">
+            <div><div class="label">E1.31</div></div>
+            <div class="switch" id="cfgE131"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Art-Net</div></div>
+            <div class="switch" id="cfgArtNet"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">mDNS</div></div>
+            <div class="switch" id="cfgMDNS"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Debug UDP</div></div>
+            <div class="switch" id="cfgDebugUDP"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Node Sync (Legacy)</h2>
+          <div class="row">
+            <div><div class="label">Включить Node Sync</div></div>
+            <div class="switch" id="cfgNodeSync"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Порт приёма</div></div>
+            <input type="number" id="cfgNodeSyncPort" min="1024" max="65535" style="width:100px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)">
+          </div>
+          <div class="row">
+            <div><div class="label">Порт отправки</div></div>
+            <input type="number" id="cfgNodeSyncSendPort" min="1024" max="65535" style="width:100px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)">
+          </div>
+          <div class="row">
+            <div><div class="label">Отправлять изменения</div></div>
+            <div class="switch" id="cfgNodeSyncSend"></div>
+          </div>
+          <div class="row">
+            <div><div class="label">Принимать изменения</div></div>
+            <div class="switch" id="cfgNodeSyncRecv"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Пути файлов</h2>
+          <div class="row">
+            <div><div class="label">State Path</div></div>
+            <input type="text" id="cfgStatePath" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);width:250px">
+          </div>
+          <div class="row">
+            <div><div class="label">Presets Path</div></div>
+            <input type="text" id="cfgPresetsPath" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);width:250px">
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Язык интерфейса</h2>
+          <div class="row">
+            <div><div class="label">Language / Язык</div></div>
+            <select id="langSel">
+              <option value="en">English</option>
+              <option value="ru">Русский</option>
+            </select>
+          </div>
+          <div class="status" id="langHint">Смена языка переводит названия эффектов и палитр. Перезагрузка страницы не требуется.</div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span id="footL">Загрузка…</span>
+        <span id="footR"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, effects = [], palettes = [], presets = {}, dragging = false;
+let lastFrame = new Array(24).fill("#101522");
+
+async function jget(path){ const r = await fetch(path, {cache:"no-store"}); return r.json(); }
+async function jpost(path, body){
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  try { return await r.json(); } catch(e){ return {}; }
+}
+let t = 0;
+function debounce(fn, ms){ clearTimeout(t); t = setTimeout(fn, ms); }
+
+function hexToRgb(h){ const n = parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+
+// Значение регулятора в процентах (в подсказке — исходное 0…255).
+function pct(v, max){ return Math.round(Number(v || 0) / (max || 255) * 100) + "%"; }
+function setVal(id, v, max){ const el = $(id); el.textContent = pct(v, max); el.title = v + " / " + (max || 255); }
+
+function setSeg(patch){ jpost("/json/state", {seg:[Object.assign({id:0}, patch)]}); }
+
+function syncUI(){
+  if(!S) return;
+  const seg = (S.seg && S.seg[0]) || {fx:0,pal:0,sx:128,ix:128,col:[[255,150,40],[0,0,0],[0,0,0]]};
+  $("power").classList.toggle("on", !!S.on);
+  $("onText").textContent = S.on ? "включено" : "выключено";
+  $("bri").value = S.bri;
+  setVal("briVal", S.bri);
+  $("fx").value = seg.fx;
+  $("pal").value = seg.pal;
+  $("sx").value = seg.sx; setVal("sxVal", seg.sx);
+  $("ix").value = seg.ix; setVal("ixVal", seg.ix);
+  const cols = seg.col || [];
+  for(let i=0;i<3;i++){
+    const c = cols[i] || [0,0,0];
+    $("c"+i).value = "#" + c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,"0")).join("");
+  }
+  const fxName = effects[seg.fx] || "Solid";
+  $("effectName").textContent = S.on ? fxName : "Подсветка Алисы";
+}
+
+async function loadSync(){
+  try{
+    const cfg = await jget("/api/sync");
+    // Standard UDP Sync
+    $("syncEnable").classList.toggle("on", !!cfg.udp_sync);
+    $("syncSend").classList.toggle("on", !!cfg.udp_send);
+    $("syncRecv").classList.toggle("on", !!cfg.udp_recv);
+    $("syncPort").value = cfg.udp_sync_port || 21325;
+    $("syncPortVal").textContent = cfg.udp_sync_port || 21325;
+    $("syncSendGrp").value = cfg.udp_send_grp || 0;
+    $("syncSendGrpVal").textContent = cfg.udp_send_grp || 0;
+    $("syncRecvGrp").value = cfg.udp_recv_grp || 0;
+    $("syncRecvGrpVal").textContent = cfg.udp_recv_grp || 0;
+    // Node Sync (Legacy)
+    $("nodeSyncEnable").classList.toggle("on", !!cfg.node_sync);
+    $("nodeSyncSend").classList.toggle("on", !!cfg.node_sync_send);
+    $("nodeSyncRecv").classList.toggle("on", !!cfg.node_sync_recv);
+    $("nodeSyncPort").value = cfg.node_sync_port || 21324;
+    $("nodeSyncPortVal").textContent = cfg.node_sync_port || 21324;
+    $("nodeSyncSendPort").value = cfg.node_sync_send_port || 65506;
+    $("nodeSyncSendPortVal").textContent = cfg.node_sync_send_port || 65506;
+    $("nodeSyncSendGrp").value = cfg.node_sync_send_grp || 0;
+    $("nodeSyncSendGrpVal").textContent = cfg.node_sync_send_grp || 0;
+    $("nodeSyncRecvGrp").value = cfg.node_sync_recv_grp || 0;
+    $("nodeSyncRecvGrpVal").textContent = cfg.node_sync_recv_grp || 0;
+    $("langSel").value = cfg.language || "ru";
+  }catch(e){}
+}
+
+async function loadConfig(){
+  try{
+    const cfg = await jget("/api/config");
+    // Device
+    $("cfgName").value = cfg.name || "Station Midi";
+    $("cfgLedCount").value = cfg.led_count || 24;
+    $("cfgFPS").value = cfg.fps || 60;
+    $("cfgMaxBri").value = cfg.max_brightness || 255;
+    $("cfgGamma").value = cfg.gamma || 2.2;
+    $("cfgStartOff").classList.toggle("on", !!cfg.start_off);
+    $("cfgAutoYield").classList.toggle("on", !!cfg.auto_yield);
+    // Ring/Alice
+    $("cfgFramebuffer").value = cfg.framebuffer || "/dev/fb0";
+    $("cfgTTSLease").value = cfg.tts_lease || "/tmp/alisa-standalone/tts.lease";
+    $("cfgTrigger").value = cfg.trigger || "ledfb-ring";
+    // Network
+    $("cfgE131").classList.toggle("on", !!cfg.e131);
+    $("cfgArtNet").classList.toggle("on", !!cfg.artnet);
+    $("cfgMDNS").classList.toggle("on", !!cfg.mdns);
+    $("cfgDebugUDP").classList.toggle("on", !!cfg.debug_udp);
+    // Paths
+    $("cfgStatePath").value = cfg.state_path || "/data/opt/wled/state.json";
+    $("cfgPresetsPath").value = cfg.presets_path || "/data/opt/wled/presets.json";
+    // Language
+    $("langSel").value = cfg.language || "ru";
+  }catch(e){ console.error("loadConfig error:", e); }
+}
+
+async function saveConfig(){
+  const body = {
+    name: $("cfgName").value,
+    led_count: Number($("cfgLedCount").value),
+    fps: Number($("cfgFPS").value),
+    max_brightness: Number($("cfgMaxBri").value),
+    gamma: Number($("cfgGamma").value),
+    start_off: $("cfgStartOff").classList.contains("on"),
+    auto_yield: $("cfgAutoYield").classList.contains("on"),
+    framebuffer: $("cfgFramebuffer").value,
+    tts_lease: $("cfgTTSLease").value,
+    trigger: $("cfgTrigger").value,
+    e131: $("cfgE131").classList.contains("on"),
+    artnet: $("cfgArtNet").classList.contains("on"),
+    mdns: $("cfgMDNS").classList.contains("on"),
+    debug_udp: $("cfgDebugUDP").classList.contains("on"),
+    state_path: $("cfgStatePath").value,
+    presets_path: $("cfgPresetsPath").value,
+    language: $("langSel").value,
+  };
+  await jpost("/api/config", body);
+  loadConfig();
+}
+
+async function saveSync(){
+  const body = {
+    // Standard UDP Sync
+    udp_sync: $("syncEnable").classList.contains("on"),
+    udp_send: $("syncSend").classList.contains("on"),
+    udp_recv: $("syncRecv").classList.contains("on"),
+    udp_sync_port: Number($("syncPort").value),
+    udp_send_grp: Number($("syncSendGrp").value),
+    udp_recv_grp: Number($("syncRecvGrp").value),
+    // Node Sync (Legacy)
+    node_sync: $("nodeSyncEnable").classList.contains("on"),
+    node_sync_send: $("nodeSyncSend").classList.contains("on"),
+    node_sync_recv: $("nodeSyncRecv").classList.contains("on"),
+    node_sync_port: Number($("nodeSyncPort").value),
+    node_sync_send_port: Number($("nodeSyncSendPort").value),
+    node_sync_send_grp: Number($("nodeSyncSendGrp").value),
+    node_sync_recv_grp: Number($("nodeSyncRecvGrp").value),
+  };
+  await jpost("/api/sync", body);
+  loadSync();
+}
+
+async function loadAll(){
+  const [info, state, fx, pal, pr] = await Promise.all([
+    jget("/json/info"), jget("/json/state"), jget("/json/effects"), jget("/json/palettes"), jget("/presets.json")
+  ]);
+  S = state; effects = fx; palettes = pal; presets = pr || {};
+  $("title").textContent = "WLED · " + (info.name || "Station Midi");
+  $("addr").textContent = (info.ip || location.hostname) + (location.port ? ":" + location.port : "") + " · " + info.leds.count + " LED · " + info.leds.fps + " fps";
+  $("fx").innerHTML = effects.map((name,i)=>`<option value="${i}">${name}</option>`).join("");
+  $("pal").innerHTML = palettes.map((name,i)=>`<option value="${i}">${name}</option>`).join("");
+  const ids = Object.keys(presets).map(Number).filter(n=>n>0).sort((a,b)=>a-b);
+  $("presets").innerHTML = ids.map(id=>{
+    const p = presets[String(id)];
+    return `<div class="preset" data-id="${id}"><div class="n">${p.n||("Preset "+id)}</div><div class="i">слот ${id}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".preset").forEach(el=>{
+    el.onclick = ()=> jpost("/json/state", {ps:Number(el.dataset.id)}).then(loadState);
+  });
+  syncUI();
+  loadSync();
+  loadConfig();
+  setupTabs();
+  setupSyncControls();
+  setupConfigControls();
+  setupLang();
+}
+
+async function loadState(){
+  S = await jget("/json/state");
+  if(!dragging) syncUI();
+}
+
+async function loadStatus(){
+  try{
+    const st = await jget("/api/status");
+    $("modeText").textContent = st.yielding ? "Подсветкой управляет Алиса" : (!st.on ? "У Алисы" : "WLED");
+    $("dot").style.background = st.yielding ? "#f472b6" : (!st.on ? "#f59e0b" : "#5eead4");
+    $("modeHint").textContent = !st.on
+      ? "Питание выключено — кольцом управляет прошивка Алисы. Включите питание, чтобы WLED забрал кольцо."
+      : (st.yielding
+        ? "Идёт голосовое взаимодействие — WLED временно уступил кольцо."
+        : "WLED управляет кольцом. При голосе Алисы подсветка автоматически уступает.");
+    $("footR").textContent = "live: " + (st.live ? "UDP" : "effect") + " · uptime " + st.uptime + "s";
+  }catch(e){}
+}
+
+function rrPath(ctx, x, y, w, h, r){
+  const rad = Math.max(0, Math.min(r, w/2, h/2));
+  ctx.beginPath();
+  ctx.moveTo(x+rad, y);
+  ctx.lineTo(x+w-rad, y);
+  ctx.arcTo(x+w, y, x+w, y+rad, rad);
+  ctx.lineTo(x+w, y+h-rad);
+  ctx.arcTo(x+w, y+h, x+w-rad, y+h, rad);
+  ctx.lineTo(x+rad, y+h);
+  ctx.arcTo(x, y+h, x, y+h-rad, rad);
+  ctx.lineTo(x, y+rad);
+  ctx.arcTo(x, y, x+rad, y, rad);
+  ctx.closePath();
+}
+
+function roundedRectSamples(x, y, w, h, r, step){
+  step = step || 4;
+  const pts = [];
+  const add = (px, py) => pts.push([px, py]);
+  const line = (x0, y0, x1, y1) => {
+    const n = Math.max(2, Math.round(Math.hypot(x1-x0, y1-y0) / step));
+    for(let i=0;i<n;i++){ const t=i/n; add(x0+(x1-x0)*t, y0+(y1-y0)*t); }
+  };
+  const arc = (cx, cy, a0, a1) => {
+    const n = Math.max(2, Math.round(Math.abs(a1-a0) * r / step));
+    for(let i=0;i<n;i++){ const a=a0+(a1-a0)*i/n; add(cx+Math.cos(a)*r, cy+Math.sin(a)*r); }
+  };
+  line(x+r, y, x+w-r, y);
+  arc(x+w-r, y+r, -Math.PI/2, 0);
+  line(x+w, y+r, x+w, y+h-r);
+  arc(x+w-r, y+h-r, 0, Math.PI/2);
+  line(x+w-r, y+h, x+r, y+h);
+  arc(x+r, y+h-r, Math.PI/2, Math.PI);
+  line(x, y+h-r, x, y+r);
+  arc(x+r, y+r, Math.PI, Math.PI*1.5);
+  return pts;
+}
+
+// n точек, равномерно по периметру скруглённого квадрата, с касательным углом
+function perimeterPoints(x, y, w, h, r, n){
+  const s = roundedRectSamples(x, y, w, h, r);
+  const L = [0];
+  for(let i=1;i<=s.length;i++){
+    const a = s[i-1], b = s[i % s.length];
+    L.push(L[i-1] + Math.hypot(b[0]-a[0], b[1]-a[1]));
+  }
+  const total = L[s.length];
+  const out = [];
+  let j = 0;
+  for(let i=0;i<n;i++){
+    const d = total * i / n;
+    while(j < s.length-1 && L[j+1] < d) j++;
+    const t = (d - L[j]) / Math.max(1e-6, L[j+1]-L[j]);
+    const a = s[j], b = s[(j+1) % s.length];
+    out.push({
+      x: a[0] + (b[0]-a[0])*t,
+      y: a[1] + (b[1]-a[1])*t,
+      a: Math.atan2(b[1]-a[1], b[0]-a[0])
+    });
+  }
+  return out;
+}
+
+// Вид на Станцию Миди сверху: официальная панель + 24 LED по её контуру.
+const stationTop = new Image();
+stationTop.src = "/station-top.png";
+let stationTopReady = false;
+let stationContour = null;
+
+stationTop.onload = () => {
+  stationTopReady = true;
+  stationContour = buildContour(stationTop);
+};
+
+// Контур панели по альфа-каналу: субпиксельные границы + сглаживание.
+function buildContour(img){
+  const N = 768;
+  const cv = document.createElement("canvas");
+  cv.width = N; cv.height = N;
+  const cx = cv.getContext("2d");
+  cx.drawImage(img, 0, 0, N, N);
+  let data;
+  try { data = cx.getImageData(0, 0, N, N).data; } catch(e){ return null; }
+
+  const A = (x, y) => data[(y*N + x)*4 + 3];
+  const T = 128;
+  // позиция перехода 0/255 между двумя точками, где одна ниже порога
+  const cross = (a, b) => (T - a) / ((b - a) || 1);
+
+  const raw = [];
+  const push = (x, y) => raw.push([x / N, y / N]);
+
+  // верх: для каждого столбца первая непрозрачная точка
+  for (let x = 0; x < N; x++){
+    let y = 0;
+    while (y < N && A(x, y) <= T) y++;
+    if (y >= N) continue;
+    push(x, y - 1 + cross(A(x, y-1), A(x, y)));
+  }
+  // право
+  for (let y = 0; y < N; y++){
+    let x = N - 1;
+    while (x >= 0 && A(x, y) <= T) x--;
+    if (x < 0) continue;
+    push(x + 1 - cross(A(x, y), A(x+1, y)), y);
+  }
+  // низ
+  for (let x = N - 1; x >= 0; x--){
+    let y = N - 1;
+    while (y >= 0 && A(x, y) <= T) y--;
+    if (y < 0) continue;
+    push(x, y + 1 - cross(A(x, y), A(x, y+1)));
+  }
+  // лево
+  for (let y = N - 1; y >= 0; y--){
+    let x = 0;
+    while (x < N && A(x, y) <= T) x++;
+    if (x >= N) continue;
+    push(x - 1 + cross(A(x-1, y), A(x, y)), y);
+  }
+  if (raw.length < 16) return null;
+
+  // упорядочиваем по углу вокруг центра
+  let sx = 0, sy = 0;
+  for (const p of raw){ sx += p[0]; sy += p[1]; }
+  const mx = sx / raw.length, my = sy / raw.length;
+  raw.sort((a,b) => Math.atan2(a[1]-my, a[0]-mx) - Math.atan2(b[1]-my, b[0]-mx));
+
+  // круговое сглаживание — убирает ступеньки маски
+  const n = raw.length;
+  const w = Math.max(2, Math.round(n / 320));
+  const pts = new Array(n);
+  for (let i = 0; i < n; i++){
+    let ax = 0, ay = 0;
+    for (let k = -w; k <= w; k++){
+      const p = raw[(i + k + n) % n];
+      ax += p[0]; ay += p[1];
+    }
+    const m = 2*w + 1;
+    pts[i] = [ax / m, ay / m];
+  }
+
+  let cx0 = 0, cy0 = 0;
+  for (const p of pts){ cx0 += p[0]; cy0 += p[1]; }
+
+  // длины дуг — для нарезки кольца на равные участки
+  const L = [0];
+  for (let i = 1; i <= n; i++){
+    const a = pts[i-1], b = pts[i % n];
+    L.push(L[i-1] + Math.hypot(b[0]-a[0], b[1]-a[1]));
+  }
+  return { pts, L, total: L[n], mx: cx0 / n, my: cy0 / n, aspect: img.naturalWidth / img.naturalHeight };
+}
+
+// n точек, равномерно по длине замкнутого контура.
+function resampleContour(c, n){
+  const pts = c.pts;
+  const L = [0];
+  for (let i = 1; i <= pts.length; i++){
+    const a = pts[i-1], b = pts[i % pts.length];
+    L.push(L[i-1] + Math.hypot(b[0]-a[0], b[1]-a[1]));
+  }
+  const total = L[pts.length];
+  if (!(total > 0)) return null;
+  const out = [];
+  let j = 0;
+  for (let k = 0; k < n; k++){
+    const target = total * k / n;
+    while (j < pts.length - 1 && L[j+1] < target) j++;
+    const a = pts[j], b = pts[(j+1) % pts.length];
+    const seg = (L[j+1] - L[j]) || 1;
+    const t = (target - L[j]) / seg;
+    out.push({ x: a[0] + (b[0]-a[0])*t, y: a[1] + (b[1]-a[1])*t });
+  }
+  return out;
+}
+
+// Точка на контуре по длине дуги (0…total), с заворотом через шов.
+function contourPointAt(c, s){
+  const L = c.L, pts = c.pts, n = pts.length, total = c.total;
+  s = ((s % total) + total) % total;
+  let lo = 0, hi = n;
+  while (lo < hi - 1){
+    const mid = (lo + hi) >> 1;
+    if (L[mid] <= s) lo = mid; else hi = mid;
+  }
+  const a = pts[lo], b = pts[(lo + 1) % n];
+  const t = (s - L[lo]) / Math.max(1e-9, L[lo+1] - L[lo]);
+  return [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
+}
+
+// Изогнутый сегмент: участок контура от s0 до s1, сдвинутый внутрь по нормали.
+function contourDash(c, s0, s1, inset, S){
+  const total = c.total;
+  const span = s1 - s0;
+  const steps = Math.max(4, Math.min(48, Math.round(Math.abs(span) / 0.004)));
+  const d = Math.max(0.0015, total * 0.0018);
+  const out = [];
+  for (let k = 0; k <= steps; k++){
+    const s = s0 + span * k / steps;
+    const p = contourPointAt(c, s);
+    const a = contourPointAt(c, s - d), b = contourPointAt(c, s + d);
+    let tx = b[0] - a[0], ty = b[1] - a[1];
+    const tl = Math.hypot(tx, ty) || 1;
+    tx /= tl; ty /= tl;
+    let nx = -ty, ny = tx;
+    if ((c.mx - p[0]) * nx + (c.my - p[1]) * ny < 0){ nx = -nx; ny = -ny; }
+    out.push([p[0] + nx * inset, p[1] + ny * inset]);
+  }
+  return out;
+}
+
+function drawStationContourPath(ctx, c, x0, y0, S){
+  const pts = c.pts;
+  ctx.beginPath();
+  ctx.moveTo(x0 + pts[0][0]*S, y0 + pts[0][1]*S);
+  for (let i = 1; i < pts.length; i++){
+    ctx.lineTo(x0 + pts[i][0]*S, y0 + pts[i][1]*S);
+  }
+  ctx.closePath();
+}
+
+function drawStation(frame, bri){
+  const c = $("ring"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const S = W * 0.9, x0 = (W - S) / 2, y0 = (H - S) / 2, r = S * 0.215;
+
+  // корпус: официальный рендер Яндекса (вид сверху)
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.62)";
+  ctx.shadowBlur = W * 0.045;
+  ctx.shadowOffsetY = W * 0.016;
+  if (stationTopReady) {
+    ctx.drawImage(stationTop, x0, y0, S, S);
+  } else {
+    rrPath(ctx, x0, y0, S, S, r);
+    ctx.fillStyle = "#1c1f24";
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // едва заметная канавка диффузора по кромке панели
+  if (stationContour){
+    ctx.save();
+    drawStationContourPath(ctx, stationContour, x0, y0, S);
+    ctx.strokeStyle = "rgba(255,255,255,.055)";
+    ctx.lineWidth = Math.max(1, S * 0.0035);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const b = Math.max(0, Math.min(1, bri / 255));
+  if (b < 0.01) return;
+
+  const inset = 0.0072; // насколько центр диода внутрь панели, в долях стороны
+  const segH = S * 0.0135;
+
+  if (stationContour && stationContour.L){
+    // Кольцо повторяет кромку: на углах сегменты плавно изгибаются вместе с панелью.
+    const n = 24, slot = stationContour.total / n, half = slot * 0.30;
+    for (let i = 0; i < n; i++){
+      const [rr, gg, bb] = hexToRgb(frame[i] || "#0b0f16");
+      const cr = Math.round(rr*b), cg = Math.round(gg*b), cb = Math.round(bb*b);
+      if (cr + cg + cb < 90) continue; // выключенный сегмент не рисуем
+      const col = `rgb(${cr},${cg},${cb})`;
+      const path = contourDash(stationContour, i*slot - half, i*slot + half, inset, S);
+      if (!path || path.length < 2) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0 + path[0][0]*S, y0 + path[0][1]*S);
+      for (let k = 1; k < path.length; k++){
+        ctx.lineTo(x0 + path[k][0]*S, y0 + path[k][1]*S);
+      }
+      ctx.lineWidth = segH;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = S * 0.035 * b + 5;
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+
+  // Запасной вариант, пока контур не посчитан: ровные штрихи по скруглённому квадрату.
+  const ins = S * 0.011;
+  const pts = perimeterPoints(x0 + ins, y0 + ins, S - 2*ins, S - 2*ins, r - ins, 24);
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const [rr, gg, bb] = hexToRgb(frame[i] || "#0b0f16");
+    const cr = Math.round(rr*b), cg = Math.round(gg*b), cb = Math.round(bb*b);
+    if (cr + cg + cb < 90) continue;
+    const col = `rgb(${cr},${cg},${cb})`;
+    const segW = S * 0.045;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.a);
+    ctx.shadowColor = col;
+    ctx.shadowBlur = S * 0.035 * b + 5;
+    rrPath(ctx, -segW/2, -segH/2, segW, segH, segH/2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+async function frameLoop(){
+  try{
+    const f = await jget("/api/frame");
+    lastFrame = f.frame; drawStation(f.frame, f.bri);
+  }catch(e){}
+  setTimeout(frameLoop, 90);
+}
+
+function setupTabs(){
+  document.querySelectorAll(".tab").forEach(tab=>{
+    tab.onclick = () => {
+      document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+      document.querySelectorAll(".tabpanel").forEach(p=>p.classList.remove("active"));
+      tab.classList.add("active");
+      $("tab-" + tab.dataset.tab).classList.add("active");
+    };
+  });
+}
+
+function setupSyncControls(){
+  const syncCtrls = ["syncEnable","syncSend","syncRecv"];
+  syncCtrls.forEach(id=>{
+    $(id).onclick = () => {
+      $(id).classList.toggle("on");
+      debounce(saveSync, 300);
+    };
+  });
+  ["syncPort","syncSendGrp","syncRecvGrp"].forEach(id=>{
+    $(id).oninput = (e)=>{
+      const valId = id + "Val";
+      $(valId).textContent = e.target.value;
+      debounce(saveSync, 500);
+    };
+  });
+  // Node Sync controls
+  const nodeSyncCtrls = ["nodeSyncEnable","nodeSyncSend","nodeSyncRecv"];
+  nodeSyncCtrls.forEach(id=>{
+    $(id).onclick = () => {
+      $(id).classList.toggle("on");
+      debounce(saveSync, 300);
+    };
+  });
+  ["nodeSyncPort","nodeSyncSendPort","nodeSyncSendGrp","nodeSyncRecvGrp"].forEach(id=>{
+    $(id).oninput = (e)=>{
+      const valId = id + "Val";
+      $(valId).textContent = e.target.value;
+      debounce(saveSync, 500);
+    };
+  });
+}
+
+function setupConfigControls(){
+  // Switches
+  ["cfgStartOff","cfgAutoYield","cfgE131","cfgArtNet","cfgMDNS","cfgDebugUDP"].forEach(id=>{
+    $(id).onclick = () => {
+      $(id).classList.toggle("on");
+      debounce(saveConfig, 300);
+    };
+  });
+  // Inputs
+  ["cfgName","cfgLedCount","cfgFPS","cfgMaxBri","cfgGamma","cfgFramebuffer","cfgTTSLease","cfgTrigger","cfgStatePath","cfgPresetsPath"].forEach(id=>{
+    $(id).onchange = () => debounce(saveConfig, 500);
+  });
+}
+
+function setupLang(){
+  $("langSel").onchange = async (e) => {
+    await jpost("/api/config", {language: e.target.value});
+    // Reload effects/palettes with new language
+    const [fx, pal] = await Promise.all([jget("/json/effects"), jget("/json/palettes")]);
+    effects = fx; palettes = pal;
+    $("fx").innerHTML = effects.map((name,i)=>`<option value="${i}">${name}</option>`).join("");
+    $("pal").innerHTML = palettes.map((name,i)=>`<option value="${i}">${name}</option>`).join("");
+    syncUI();
+  };
+}
+
+$("power").onclick = () => {
+  const currentlyOn = $("power").classList.contains("on");
+  const newState = !currentlyOn;
+  // Optimistic UI update
+  $("power").classList.toggle("on", newState);
+  $("onText").textContent = newState ? "включено" : "выключено";
+  jpost("/json/state", {on: newState}).then(loadState);
+};
+$("bri").oninput = (e)=>{ setVal("briVal", e.target.value); dragging = true; debounce(()=>{ dragging=false; jpost("/json/state",{on:true,bri:Number(e.target.value)}).then(loadState); }, 70); };
+$("fx").onchange = (e)=> setSeg({fx:Number(e.target.value)});
+$("pal").onchange = (e)=> setSeg({pal:Number(e.target.value)});
+$("sx").oninput = (e)=>{ setVal("sxVal", e.target.value); dragging = true; debounce(()=>{ dragging=false; setSeg({sx:Number(e.target.value)}); }, 60); };
+$("ix").oninput = (e)=>{ setVal("ixVal", e.target.value); dragging = true; debounce(()=>{ dragging=false; setSeg({ix:Number(e.target.value)}); }, 60); };
+for(let i=0;i<3;i++){
+  $("c"+i).oninput = (e)=>{
+    const cols = [0,1,2].map(k=>{
+      const v = hexToRgb($("c"+k).value);
+      return v;
+    });
+    debounce(()=> setSeg({col:cols}), 50);
+  };
+}
+loadAll().then(()=>{ loadStatus(); frameLoop(); });
+setInterval(loadState, 1500);
+setInterval(loadStatus, 2000);
+</script>
+</body>
+</html>
