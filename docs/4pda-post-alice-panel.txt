@@ -2,7 +2,7 @@
 [SIZE=3]Станция 1 · Станция Миди · другие aarch64[/SIZE]
 [SIZE=2]v0.6.0 · [URL="https://github.com/PsyMushroomDave/alice-panel"]GitHub[/URL][/SIZE]
 
-[QUOTE][B]За основу панели взят[/B] проект Alice Panel для Станции 1 от [B]initialfox[/B]: [URL="https://github.com/initialfox/yandex-station-1-panel"]GitHub[/URL] · [URL="https://4pda.to/forum/index.php?showtopic=1128279&view=findpost&p=145630213"]пост на 4PDA[/URL][/QUOTE]
+[QUOTE]За основу панели взят проект Alice Panel для Станции 1 от [B]initialfox[/B]: [URL="https://github.com/initialfox/yandex-station-1-panel"]GitHub[/URL] · [URL="https://4pda.to/forum/index.php?showtopic=1128279&view=findpost&p=145630213"]пост на 4PDA[/URL][/QUOTE]
 
 Два бинаря на колонке, без Node и облака:
 [LIST]
@@ -21,36 +21,31 @@
 [attachment="36733181:panel-terminal.png"]
 [/SPOILER]
 
-[SPOILER=Что умеет]
-[LIST]
-[*]Панель: обзор, железо, I2C, thermal, пакеты apkg, веб-шелл, автообновление
-[*]WLED: JSON API, UDP 21324, E1.31, Art-Net, mDNS, 40 эффектов, 26 палитр, 20 пресетов
-[*]Кольцо: 24 сегмента по контуру панели, изгиб на скруглениях
-[*]Автоуступка кольца Алисе: голос, анимация прошивки, TTS
-[*]WLED работает без перепрошивки и удаляется одной командой
-[/LIST]
+[SPOILER=Зачем WLED-эмулятор]
+WLED — открытая прошивка для адресных светодиодов: эффекты, палитры, пресеты, управление по Wi-Fi, интеграция с Home Assistant, SignalRGB, LedFx, Hyperion. Обычно её ставят на плату ESP — у Станции такой нет, а кольцом управляет прошивка Алисы.
+
+Эмулятор — программа на самой колонке, которая [B]притворяется WLED-контроллером[/B]: отвечает на те же запросы и рисует на реальном кольце. Без перепрошивки и разборки.
+
+Что даёт: кольцо в Home Assistant как лампа со сценами и автоматизациями; цвет из SignalRGB/LedFx/Hyperion под музыку и экран; свои эффекты и пресеты; управление по API и из приложения WLED; синхронизация нескольких колонок.
+
+Алиса в приоритете: на голос, анимацию прошивки и TTS эмулятор уступает кольцо и потом забирает обратно. Если достаточно «Алиса, включи свет» — можно не ставить. Удаляется одной командой.
 [/SPOILER]
 
 [SPOILER=Установка]
-Нужен [B]root[/B] и SSH/ADB. По SSH одной командой:
+Нужен [B]root[/B] и SSH/ADB. По SSH:
 
 Панель:
 [CODE]curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install.sh | sh[/CODE]
-WLED-эмулятор:
+WLED:
 [CODE]curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install-wled.sh | sh[/CODE]
 
-[B]-k[/B] обязателен: на колонке нет CA. Скрипты сами скачают релиз, создадут конфиг и запустят сервис.
+[B]-k[/B] обязателен: на колонке нет CA. Скрипты скачают релиз, создадут конфиг и запустят сервис.
 
 Инструкция: [URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/INSTALL.md"]docs/INSTALL.md[/URL] · WLED: [URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/WLED.md"]docs/WLED.md[/URL]
-[/SPOILER]
 
-[SPOILER=Управление]
+Управление WLED:
 [CODE]/data/opt/wled/start.sh
-/data/opt/wled/status.sh
 /data/opt/wled/stop.sh   # вернуть кольцо Алисе[/CODE]
-Панель: [B]sh /usr/local/alice-panel/start.sh[/B] (Android: /data/local/alice-panel)
 [/SPOILER]
 
 [B]Ссылки:[/B] [URL="https://github.com/PsyMushroomDave/alice-panel"]репозиторий[/URL] · [URL="https://github.com/PsyMushroomDave/alice-panel/releases"]релизы[/URL] · [URL="https://github.com/initialfox/yandex-station-1-panel"]оригинал initialfox[/URL]
-
-[SIZE=1][COLOR=Gray]Неофициальная сборка, всё на свой страх и риск.[/COLOR][/SIZE]
