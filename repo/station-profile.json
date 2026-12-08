@@ -1,0 +1,205 @@
+{
+  "model_retail": "Яндекс Станция Миди",
+  "model": "Cucumber DVT2",
+  "device": "cucumber-dvt2",
+  "platform": "yandexstation",
+  "manufacturer": "Yandex",
+  "os": "Buildroot · Quasar",
+  "android": "—",
+  "sdk": "—",
+  "abi": "arm64-v8a",
+  "hardware": "amlogic a5",
+  "display_id": "—",
+  "build_date": "Tue Oct 13 15:30:35 MSK 2026",
+  "timezone": "Europe/Moscow",
+  "locale": "ru-RU",
+  "kernel": "Linux 5.4.180 #2 SMP PREEMPT Tue Oct 13 15:30:35 MSK 2026 aarch64",
+  "kernel_short": "5.4.180",
+  "soc": "Amlogic A5 (meson)",
+  "board": "cucumber",
+  "hdmi": "LED-дисплей: fb0 24×1, fb1 6×1",
+  "selinux": "enforcing",
+  "cpu": {
+    "cores": 4,
+    "arch": "aarch64",
+    "part": "0xd05",
+    "name": "Cortex-A55",
+    "features": [
+      "fp",
+      "asimd",
+      "evtstrm",
+      "aes",
+      "pmull",
+      "sha1",
+      "sha2",
+      "crc32",
+      "atomics",
+      "fphp",
+      "asimdhp",
+      "cpuid",
+      "asimdrdm",
+      "lrcpc",
+      "dcpop",
+      "asimddp"
+    ],
+    "freqs_khz": [
+      100000,
+      250000,
+      500000,
+      667000,
+      1000000,
+      1200000,
+      1404000,
+      1500000,
+      1608000,
+      1704000,
+      1800000,
+      1920000,
+      2016000
+    ]
+  },
+  "memory": {
+    "total_kb": 997788,
+    "total_human": "974 МБ"
+  },
+  "storage_partitions": [
+    "mmcblk0p1 4 МБ",
+    "mmcblk0p2 64 МБ",
+    "mmcblk0p4 8 МБ",
+    "mmcblk0p5 4 МБ",
+    "mmcblk0p6 48 МБ",
+    "mmcblk0p7 1.5 ГБ",
+    "mmcblk0p8 64 МБ",
+    "mmcblk0p9 192 МБ",
+    "mmcblk0p10 1 ГБ",
+    "mmcblk0p11 1.5 ГБ",
+    "mmcblk0p12 2.8 ГБ"
+  ],
+  "i2c": [
+    {
+      "addr": "0-0008",
+      "name": "husb238_pd"
+    },
+    {
+      "addr": "1-0012",
+      "name": "aw96105"
+    },
+    {
+      "addr": "1-0020",
+      "name": "aw21018"
+    },
+    {
+      "addr": "1-0034",
+      "name": "aw21036"
+    },
+    {
+      "addr": "1-0035",
+      "name": "aw21036"
+    },
+    {
+      "addr": "1-0051",
+      "name": "pt7c4563"
+    },
+    {
+      "addr": "1-0055",
+      "name": "24c02a"
+    },
+    {
+      "addr": "2-0050",
+      "name": "24c02a"
+    },
+    {
+      "addr": "2-0068",
+      "name": "fs2105"
+    },
+    {
+      "addr": "2-006a",
+      "name": "fs2105"
+    },
+    {
+      "addr": "3-0021",
+      "name": "aw21012"
+    },
+    {
+      "addr": "3-0037",
+      "name": "aw21036"
+    },
+    {
+      "addr": "3-0051",
+      "name": "24c02a"
+    },
+    {
+      "addr": "3-0053",
+      "name": "ltr308als01"
+    }
+  ],
+  "amplifiers": "2× FS2105 (I2S)",
+  "sound_cards": [
+    "AML-AUGESOUND"
+  ],
+  "inputs": [
+    "—"
+  ],
+  "thermal": {
+    "soc_thermal_c": 55
+  },
+  "modules": [
+    "awinic_sar",
+    "dtbocfg",
+    "sdio_bt",
+    "optee_armtz",
+    "optee",
+    "vlsicomm",
+    "aml_sdio",
+    "zigbee_control",
+    "ya_pd_controllers",
+    "quasar_pcba_ids",
+    "quasar_led_ring",
+    "ltr308als01",
+    "leds_yandex_aw21036",
+    "leds_aw2101x",
+    "galcore",
+    "snd_soc_fs2105"
+  ],
+  "quasar": {
+    "vendor_version": "3.21",
+    "software_version": "0.369.1.46.4778262955.20261013.160",
+    "software_revision": "—",
+    "apk_package": "ru.yandex.quasar.app",
+    "apk_path": "—",
+    "apk_version_code": "—",
+    "actions_package": "ru.yandex.quasar.actions",
+    "spotter": "alisa",
+    "roles": [
+      "--platformd",
+      "--mediad",
+      "--telemetry",
+      "--fluent-bitd"
+    ],
+    "home_activity": "—"
+  },
+  "glagol": {
+    "websocket_active": true,
+    "local_ip": "",
+    "port": 1961
+  },
+  "ssh": {
+    "port": 2222,
+    "banner": "dropbear (AliceBridge, musl)"
+  },
+  "services": {
+    "maind_platformd": 7447,
+    "glagol": 1961,
+    "wled": 80,
+    "panel": 8080
+  },
+  "bins": {
+    "zsh": "/opt/bin/zsh"
+  },
+  "wled": {
+    "port": 80,
+    "name": "Station Midi"
+  },
+  "panel_target": "Яндекс Станция Миди (Cucumber DVT2 / cucumber-dvt2)",
+  "snapshot_note": "Снимок железа Станции Миди (cucumber-dvt2). Меняется под свою колонку — см. docs/PROFILE.md"
+}
