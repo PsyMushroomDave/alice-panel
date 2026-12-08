@@ -1,121 +1,56 @@
-[SIZE=5][B]Alice Panel — веб-панель для Яндекс Станции[/B][/SIZE]
+[SIZE=5][B]Alice Panel + WLED для Яндекс Станции[/B][/SIZE]
 [SIZE=3]Станция 1 · Станция Миди · другие aarch64[/SIZE]
 [SIZE=2]v0.6.0 · [URL="https://github.com/PsyMushroomDave/alice-panel"]GitHub[/URL][/SIZE]
 
-[QUOTE][B]За основу взят[/B] проект Alice Panel для Станции 1 от [B]initialfox[/B]:
-[URL="https://github.com/initialfox/yandex-station-1-panel"]github.com/initialfox/yandex-station-1-panel[/URL]
-Пост на 4PDA: [URL="https://4pda.to/forum/index.php?showtopic=1128279&view=findpost&p=145630213"]→ см. здесь[/URL]
+[QUOTE][B]За основу панели взят[/B] проект Alice Panel для Станции 1 от [B]initialfox[/B]: [URL="https://github.com/initialfox/yandex-station-1-panel"]GitHub[/URL] · [URL="https://4pda.to/forum/index.php?showtopic=1128279&view=findpost&p=145630213"]пост на 4PDA[/URL][/QUOTE]
 
-Здесь добавлены поддержка Станции Миди (Buildroot/Quasar), живая статистика железа, официальные изображения колонки, встроенная страница WLED с кольцом по контуру корпуса и новый интерфейс.[/QUOTE]
-
-[QUOTE]Нужен [B]root[/B] и SSH/ADB на колонке.
-Root для Станции 1: [URL="https://4pda.to/forum/index.php?showtopic=1128279&view=findpost&p=145630158"]пост про root[/URL][/QUOTE]
-
-Один бинарь [B]alice-httpd[/B] на колонке, без Node, Docker и облака. В браузере: [B]http://IP-колонки:8080[/B].
-
-[HR]
+Два бинаря на колонке, без Node и облака:
+[LIST]
+[*][B]Панель[/B] — [B]http://IP:8080[/B]: железо, прошивка, пакеты, терминал
+[*][B]WLED-эмулятор[/B] — [B]http://IP/[/B]: кольцо из 24 LED как WLED-устройство
+[/LIST]
 
 [SPOILER=Скриншоты]
-
-[B]Обзор[/B] — модель, прошивка Quasar, железо, живые метрики, официальный рендер колонки:
-[IMG]https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/docs/panel-overview.png[/IMG]
-
-[B]Подсветка[/B] — встроенная страница WLED, кольцо из 24 LED повторяет контур панели и изгибается на скруглениях:
-[IMG]https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/docs/panel-wled-ring.png[/IMG]
-
-[B]Пакеты[/B] — установка и удаление aarch64-утилит через apkg:
-[IMG]https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/docs/panel-packages.png[/IMG]
-
-[B]Терминал[/B] — веб-шелл прямо в браузере:
-[IMG]https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/docs/panel-terminal.png[/IMG]
-
+[B]Панель · Обзор[/B]
+[attachment="36733170:panel-overview.png"]
+[B]WLED · кольцо по контуру панели[/B]
+[attachment="36733177:panel-wled-ring.png"]
+[B]Панель · Пакеты[/B]
+[attachment="36733180:panel-packages.png"]
+[B]Панель · Терминал[/B]
+[attachment="36733181:panel-terminal.png"]
 [/SPOILER]
 
 [SPOILER=Что умеет]
 [LIST]
-[*][B]Обзор[/B]: модель, железо, прошивка Quasar (software / vendor / revision, APK, роли), RAM / load / ПЗУ (eMMC + /data /system /cache), uptime, сеть, SSH, ADB
-[*][B]Железо[/B]: SoC, CPU и частоты, I2C, модули ядра, разделы, thermal, SELinux
-[*][B]Дисплей[/B]: инфо фреймбуфера, снимки экрана через screencap (где он есть)
-[*][B]Пакеты[/B]: каталог [URL="https://github.com/initialfox/yandex-station-repo"]yandex-station-repo[/URL], установка/удаление через apkg, при установке панели ставится apkg + zsh
-[*][B]Подсветка[/B]: страница WLED во фрейме, статус 24 LED / fps, «открыть в новой вкладке»; на Станции 1 без WLED — режим led_util
-[*][B]Терминал[/B]: xterm + PTY
-[*][B]Автообновление[/B]: проверка GitHub Releases и обновление кнопкой из интерфейса
-[/LIST]
-[/SPOILER]
-
-[SPOILER=Что нового в этой сборке]
-[LIST]
-[*]Поддержка [B]Станции Миди[/B] (cucumber-dvt2, Buildroot/Quasar): define платформы, профиль, установка в /usr/local
-[*]Готовые [B]профили железа[/B]: station-1.json и midi.json, установщик сам подставляет нужный
-[*][B]Цвет корпуса[/B] определяется автоматически по модели (без ручных настроек), официальные рендеры колонки в карточке
-[*]Новый интерфейс в стиле WLED: тёмно-синяя палитра, бирюзово-фиолетовые акценты, пилюли-разделы, без внешних шрифтов
-[*]Визуализация кольца: 24 сегмента идут по контуру панели с субпиксельной точностью и [B]изгибаются на углах[/B]
-[*]Регуляторы яркости/скорости/интенсивности показывают проценты (точное значение — в подсказке)
-[*]Установщик: killall/pkill, выбор профиля, PANEL_COLOR, PANEL_PROFILE, рестарт без потери настроек
+[*]Панель: обзор, железо, I2C, thermal, пакеты apkg, веб-шелл, автообновление
+[*]WLED: JSON API, UDP 21324, E1.31, Art-Net, mDNS, 40 эффектов, 26 палитр, 20 пресетов
+[*]Кольцо: 24 сегмента по контуру панели, изгиб на скруглениях
+[*]Автоуступка кольца Алисе: голос, анимация прошивки, TTS
+[*]WLED работает без перепрошивки и удаляется одной командой
 [/LIST]
 [/SPOILER]
 
 [SPOILER=Установка]
-По SSH (root) одной командой:
+Нужен [B]root[/B] и SSH/ADB. По SSH одной командой:
 
+Панель:
 [CODE]curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install.sh | sh[/CODE]
+WLED-эмулятор:
+[CODE]curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install-wled.sh | sh[/CODE]
 
-[B]-k[/B] обязателен: на колонке нет CA-бандла.
+[B]-k[/B] обязателен: на колонке нет CA. Скрипты сами скачают релиз, создадут конфиг и запустят сервис.
 
-Скрипт сам определит платформу, скачает релиз, распакует, поставит apkg + zsh, запустит панель и напишет адрес:
-
-[CODE]==> панель запущена
-    открой в браузере (та же Wi-Fi, что и колонка):
-    http://192.168.1.104:8080[/CODE]
-
-Опции:
-
-[CODE]PANEL_TAG=v0.6.0        зафиксировать версию
-PANEL_COLOR=white        цвет корпуса: graphite | white
-PANEL_PROFILE=/path      свой station-profile.json
-PANEL_LISTEN=0.0.0.0:8080  адрес и порт[/CODE]
-
-Пример:
-
-[CODE]curl -kfsSL https://raw.githubusercontent.com/PsyMushroomDave/alice-panel/main/install.sh | PANEL_COLOR=white sh[/CODE]
-
-Файлы: [B]/data/local/alice-panel[/B] (Android) или [B]/usr/local/alice-panel[/B] (buildroot) · лог [B]httpd.log[/B] · рестарт [B]sh start.sh[/B]
-
-Подробная инструкция: [URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/INSTALL.md"]docs/INSTALL.md[/URL]
+Инструкция: [URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/INSTALL.md"]docs/INSTALL.md[/URL] · WLED: [URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/WLED.md"]docs/WLED.md[/URL]
 [/SPOILER]
 
-[SPOILER=Обновление и удаление]
-Обновление — кнопкой в панели (баннер «Доступно обновление») или повторным install.sh.
-
-Удаление:
-
-[CODE]killall alice-httpd 2>/dev/null || pkill alice-httpd
-rm -rf /data/local/alice-panel    # Android
-rm -rf /usr/local/alice-panel     # Buildroot[/CODE]
-
-Автозапуск при загрузке панель сама не прописывает — чтобы ничего не сломать в прошивке. Кому надо — строка [B]sh start.sh[/B] в init-скрипте.
+[SPOILER=Управление]
+[CODE]/data/opt/wled/start.sh
+/data/opt/wled/status.sh
+/data/opt/wled/stop.sh   # вернуть кольцо Алисе[/CODE]
+Панель: [B]sh /usr/local/alice-panel/start.sh[/B] (Android: /data/local/alice-panel)
 [/SPOILER]
 
-[SPOILER=Частые проблемы]
-[LIST]
-[*][B]curl: (60) SSL certificate problem[/B] — добавьте [B]-k[/B]
-[*][B]curl: command not found[/B] — используйте [B]wget --no-check-certificate[/B]
-[*][B]Не ответил /api/health[/B] — смотрите [B]httpd.log[/B]
-[*][B]Порт 8080 занят[/B] — [B]PANEL_LISTEN=0.0.0.0:8081 sh install.sh[/B]
-[*][B]Пустые поля в «Обзоре»[/B] — нет профиля, см. [URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/PROFILE.md"]docs/PROFILE.md[/URL]
-[*][B]WLED-вкладка пустая[/B] — WLED не отвечает: [B]curl http://IP/json/info[/B]
-[/LIST]
-[/SPOILER]
+[B]Ссылки:[/B] [URL="https://github.com/PsyMushroomDave/alice-panel"]репозиторий[/URL] · [URL="https://github.com/PsyMushroomDave/alice-panel/releases"]релизы[/URL] · [URL="https://github.com/initialfox/yandex-station-1-panel"]оригинал initialfox[/URL]
 
-[HR]
-
-[B]Ссылки:[/B]
-[LIST]
-[*][URL="https://github.com/PsyMushroomDave/alice-panel"]Репозиторий[/URL]
-[*][URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/INSTALL.md"]Инструкция по установке[/URL]
-[*][URL="https://github.com/PsyMushroomDave/alice-panel/blob/main/docs/PROFILE.md"]Профиль железа[/URL]
-[*][URL="https://github.com/PsyMushroomDave/alice-panel/releases"]Релизы[/URL]
-[*][URL="https://github.com/initialfox/yandex-station-1-panel"]Оригинальный проект initialfox[/URL]
-[/LIST]
-
-[SIZE=1][COLOR=Gray]Неофициальная сборка. Всё на свой страх и риск. Автор оригинального проекта — initialfox.[/COLOR][/SIZE]
+[SIZE=1][COLOR=Gray]Неофициальная сборка, всё на свой страх и риск.[/COLOR][/SIZE]
